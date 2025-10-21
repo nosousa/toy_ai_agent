@@ -5,14 +5,17 @@ from google.genai import types
 
 load_dotenv()
 
-args = sys.argv[1:]
+verbose = "--verbose" in sys.argv
+args = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
+
 if not args:
     sys.exit(1)
 
-user_prompt = " ".join(args)
 
 api_key = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
+
+user_prompt = " ".join(args)
 
 messages = [
     types.Content(role="user", parts=[types.Part(text=user_prompt)]),
@@ -23,8 +26,10 @@ response = client.models.generate_content(
     contents=messages
 )
 
-print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
-print(response.text)
+if verbose:
+    print(f"User prompt: {user_prompt}")
+    print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
+    print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
 
 
+print(f"Response:\n{response.text}")

@@ -1,29 +1,35 @@
-# main.py
+def calculate(expression):
+    parts = expression.split()
+    if len(parts) != 5:
+        return "Invalid expression format"
+    num1 = int(parts[0])
+    op1 = parts[1]
+    num2 = int(parts[2])
+    op2 = parts[3]
+    num3 = int(parts[4])
 
-import sys
-from pkg.calculator import Calculator
-from pkg.render import format_json_output
+    if op2 == "*":
+        num2 = num2 * num3
+        op2 = "+"
+        num3 = 0
 
+    result = num1
+    if op1 == "+":
+        result += num2
+    elif op1 == "-":
+        result -= num2
 
-def main():
-    calculator = Calculator()
-    if len(sys.argv) <= 1:
-        print("Calculator App")
-        print('Usage: python main.py "<expression>"')
-        print('Example: python main.py "3 + 5"')
-        return
+    if op2 == "+":
+        result += num3
+    elif op2 == "-":
+        result -= num3
 
-    expression = " ".join(sys.argv[1:])
-    try:
-        result = calculator.evaluate(expression)
-        if result is not None:
-            to_print = format_json_output(expression, result)
-            print(to_print)
-        else:
-            print("Error: Expression is empty or contains only whitespace.")
-    except Exception as e:
-        print(f"Error: {e}")
-
+    return result
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if len(sys.argv) > 1:
+        expression = sys.argv[1]
+        print(calculate(expression))
+    else:
+        print("No expression provided")

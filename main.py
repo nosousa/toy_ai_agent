@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types
 
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 
 load_dotenv()
@@ -42,7 +42,15 @@ if verbose:
 
 if response.function_calls:
     for function_call_part in response.function_calls:
-        print(f"Calling function: {function_call_part.name}({function_call_part.args})")
+        function_call_result = call_function(function_call_part, verbose)
+        
+        try:
+            m = function_call_result.parts[0].function_response.response
+            if verbose:
+                print(f"-> {m}")
+        except Exception as e:
+            raise e
+
 else:
     print("Response:")
     print(response.text)

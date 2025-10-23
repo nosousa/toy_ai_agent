@@ -1,4 +1,6 @@
 import os, subprocess
+from google.genai import types
+
 
 def run_python_file(working_directory, file_path, args=[]):
     wd_path = os.path.abspath(working_directory)
@@ -31,3 +33,22 @@ def run_python_file(working_directory, file_path, args=[]):
     
     except Exception as e:
         return f"Error: executing Python file: {e}"
+    
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Execute Python files with optional arguments, file path is constrained to the working directory. If there are no arguments, run the file without any",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The file path relative to the working directory.",
+            ),
+            "args": types.Schema(
+                type=types.Type.STRING,
+                description="Additional arguments passed to the Python command. If not specified, no arguments are passed.",
+            ),
+        },
+    ),
+)
